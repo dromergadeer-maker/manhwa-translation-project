@@ -1,0 +1,45 @@
+# Project Log — 2026-11-30
+
+## Session outcome
+
+This entry records the owner's clarification and the repository state at the end of this session. It is intended as a durable hand-off; future work must inspect this log and `PROJECT_STATUS.md` rather than relying on chat memory.
+
+## Confirmed language strategy
+
+- Typical input is an English-translated edition of Korean manhwa, Chinese manhua, or Japanese manga.
+- Primary OCR target: **English**.
+- Default translation direction: **English → Arabic**.
+- Secondary OCR/source-language paths remain required: **Korean, Chinese (Simplified/Traditional where relevant), and Japanese**.
+- Detect the language actually present on each page or text region. The work's original language does not determine the language of the supplied page.
+- This is a priority change, not removal of CJK/Japanese support.
+
+## Repository changes made in this session
+
+Branch: `project-revival`
+
+1. Updated `PROJECT_STATUS.md` to make English-first OCR and English → Arabic explicit, retain multilingual support, and change the next benchmark target to an English-translated page.
+   - Commit: `fbf25aba1cdc790cc032227aff609f683f69521f`
+2. Updated `docs/ENGINEERING_AUDIT_2026-11-30.md` with the language-priority clarification and the implications for configurable language routing.
+   - Commit: `dbc93afde5434971687b7e616fccd24549f6b7b0`
+3. Verified the branch head resolves to `dbc93afde5434971687b7e616fccd24549f6b7b0`.
+
+## Existing verified engineering state (not newly re-tested in this session)
+
+- OCR normalization package and provider-neutral contracts exist.
+- Six standard-library unit tests and a GitHub Actions workflow exist.
+- Previously recorded successful CI run: `46371160411` (success). It validates normalization contract tests only, not OCR model accuracy or end-to-end legacy notebook execution.
+- No representative-page OCR benchmark has been run yet.
+- No OCR engine has been selected based on a real comparative benchmark.
+- Legacy notebook and original code text files remain preserved; do not overwrite/delete them. Do not modify `main` without explicit approval.
+
+## Next task
+
+Build a reproducible **English OCR benchmark harness** and reference-annotation format. Compare suitable OCR candidates on the same representative English-translated comic page, recording text omissions/substitutions, region detection, reading order, confidence calibration, runtime, setup friction, and resource use. Add Korean, Chinese, and Japanese regression samples when representative pages become available. Do not claim benchmark results until a real sample has been tested.
+
+## Automation
+
+The scheduled task **"تطوير مشروع المانهوا"** is enabled with a daily flexible schedule in `Africa/Cairo`, approximately targeting 19:00. Its instructions now include the English-first strategy, secondary multilingual paths, repository-first continuity, non-destructive development, and evidence-based reporting. This is a flexible scheduled target, not a guarantee of an exact execution time or continuous background work.
+
+## Safety and scope
+
+No original project file was edited or deleted in this session. No chapter image, API key, or secret was added to the public repository. No purchase or paid service was initiated. All repository changes were confined to `project-revival`.
