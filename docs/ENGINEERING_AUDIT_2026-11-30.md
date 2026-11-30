@@ -62,3 +62,20 @@ The normal input is expected to be an **English-translated edition** of Korean m
 This clarification supersedes the earlier suggestion to use a Korean/Chinese page as the first OCR benchmark. The benchmark should start with an English-translated page; multilingual tests follow once representative samples are available.
 
 The existing audit finding about the legacy PaddleOCR setup being hard-coded to `lang="en"` remains a configuration/adapter coupling issue, but English being the primary input language is now intentional. The implementation must still make language selection explicit and configurable rather than silently hard-coding English for every page.
+
+
+## English OCR benchmark harness (2026-11-30)
+
+Added a dependency-free evaluator at `src/manhwa_pipeline/ocr/benchmark.py`, tests at `tests/test_ocr_benchmark.py`, and protocol at `docs/ENGLISH_OCR_BENCHMARK.md`.
+
+The evaluator currently reports:
+- CER and WER over page text in the supplied reading order.
+- Region detection precision, recall, and F1 using greedy one-to-one axis-aligned bounding-box IoU matching (configurable threshold; default 0.50).
+- Exact normalized page-text match.
+- Per-match IoU details and region counts.
+
+Limitations are explicit: bbox IoU is an initial geometry proxy, not polygon IoU; text metrics depend on the supplied region order; confidence calibration, reading-order accuracy as a separate metric, speed, memory, and cost are not yet measured by this harness.
+
+Five benchmark unit tests and six existing normalization tests pass in the latest verified GitHub Actions run `46450612819` (success, commit `d54c4499507289343520e394ee746ae79fa8106e`). An earlier CI run caught a whitespace-normalization bug before it was corrected; the corrected commit passed.
+
+No real comic image has been benchmarked, no OCR candidate has been compared, and no OCR engine has been selected. Next gate: obtain a representative English page, create manually checked annotations, and compare at least two candidate engines on identical inputs.
