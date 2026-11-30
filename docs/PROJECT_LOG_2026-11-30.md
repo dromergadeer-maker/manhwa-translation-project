@@ -69,3 +69,14 @@ Important boundary:
 - Unit fixtures validate metric calculations only; they are not accuracy results.
 
 Next action: obtain one representative English-translated page, annotate all visible text regions and reading order, then run at least two OCR candidates on the same image. Keep all page images and private annotations outside this public repository.
+
+
+## Candidate research update
+
+A research-only shortlist was added to `docs/ENGLISH_OCR_BENCHMARK.md`:
+- First comparison: PaddleOCR PP-OCRv6 vs EasyOCR, using raw outputs on identical pages.
+- PP-OCRv6 is the current Paddle general OCR candidate for English/Chinese/Japanese; the official overview lists a 50-language set but does not list Korean in that set. Korean therefore needs a separately verified path.
+- EasyOCR is an independent baseline with documented CPU-only mode and bounding-box/text/confidence output.
+- ComiQ is recorded only as a comic-specific architecture lead for later bubble grouping/correction, not as a dependency or chosen engine.
+
+These are candidates from documentation review only. No model was installed or run, and no accuracy claim is made. Sources are linked in the benchmark protocol.
