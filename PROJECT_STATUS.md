@@ -59,15 +59,21 @@ Select components through representative Korean and Chinese manhwa tests. Compar
 
 ### Milestone 0 — Project revival and first measurable test
 
-Status: **In progress**
+Status: **In progress — OCR foundation and CI baseline added**
 
 Completed:
 - Confirmed the intended direction and non-destructive development approach with the project owner.
 - Created branch `project-revival` from `main` on 2026-11-30.
 - This status document is being added on the revival branch only.
 
-Not yet completed:
-- A fresh repository-wide inventory and preservation check.
+Completed in the 2026-11-30 engineering audit:
+- Re-checked the repository tree and confirmed the two legacy source files remain present and unchanged.
+- Parsed the legacy notebook JSON: 334 cells, with no executed code-cell outputs saved.
+- Inspected the OCR path and documented confirmed language-configuration and page-ID/resume risks in `docs/ENGINEERING_AUDIT_2026-11-30.md`.
+- Added a standard-library OCR normalization package, provider-neutral contracts, six unit tests, and a GitHub Actions test workflow.
+- GitHub Actions run for commit `16b117883ce633a27cc91888bba79e419facb37d` completed successfully.
+
+Still not completed:
 - A verified, reproducible OCR test on a representative Korean or Chinese manhwa page.
 - A comparison against at least one alternative OCR engine.
 - A recorded decision about the best OCR path for the next stage.
@@ -89,8 +95,12 @@ Do not build a large new framework before this experiment produces evidence.
 ### 2026-11-30
 - Established the revival principles and architecture direction from the owner's stated requirements.
 - Created `project-revival` from `main`; no changes to `main` were intended.
-- Added this status record as the first project-revival milestone artifact.
-- Next: obtain one representative Korean or Chinese manhwa page and conduct the first OCR comparison.
+- Added the initial status record.
+- Audited the legacy notebook and documented confirmed OCR integration risks.
+- Added a dependency-light OCR normalization package and six contract tests.
+- Added GitHub Actions CI; the test run completed successfully.
+- Preserved both original code files without modification.
+- Next: fix manifest page-ID propagation in the integration bridge, then obtain one representative Korean or Chinese manhwa page for a real OCR benchmark.
 
 ## Change safety
 
