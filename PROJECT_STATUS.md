@@ -103,6 +103,10 @@ Run a small OCR benchmark on **one representative English-translated manhwa/mang
 
 Do not build a large new framework before this experiment produces evidence.
 
+## Session hand-off record
+
+See [`docs/PROJECT_LOG_2026-11-30.md`](docs/PROJECT_LOG_2026-11-30.md) for the durable session log, confirmed language strategy, commit references, current limitations, automation state, and next task.
+
 ## Progress log
 
 ### 2026-11-30
