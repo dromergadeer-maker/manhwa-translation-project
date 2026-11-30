@@ -43,3 +43,29 @@ The scheduled task **"تطوير مشروع المانهوا"** is enabled with 
 ## Safety and scope
 
 No original project file was edited or deleted in this session. No chapter image, API key, or secret was added to the public repository. No purchase or paid service was initiated. All repository changes were confined to `project-revival`.
+
+
+## Work session — OCR benchmark foundation
+
+Added:
+- `src/manhwa_pipeline/ocr/benchmark.py`: dependency-free evaluator and command-line entry point.
+- `tests/test_ocr_benchmark.py`: five tests for perfect output, missing/extra regions, polygon-to-bbox conversion, case/whitespace normalization, and invalid IoU thresholds.
+- `docs/ENGLISH_OCR_BENCHMARK.md`: annotation format, fair-comparison protocol, command usage, metric definitions, and next gate.
+
+Metrics currently implemented:
+- CER and WER from page text in supplied reading order.
+- Region precision/recall/F1 using greedy one-to-one bounding-box IoU (default 0.50).
+- Exact normalized page text and per-match IoU diagnostics.
+
+Validation:
+- Initial CI exposed a whitespace normalization defect. The defect was fixed in commit `d54c4499507289343520e394ee746ae79fa8106e`.
+- Latest CI run for that code: `46450612819`, conclusion **success**; 11 unit tests passed.
+- Later documentation/status updates were committed after that run; their own CI run must be checked separately before claiming the very latest branch head is green.
+
+Important boundary:
+- No actual page image has been tested.
+- No OCR engine comparison has been run.
+- No engine is selected.
+- Unit fixtures validate metric calculations only; they are not accuracy results.
+
+Next action: obtain one representative English-translated page, annotate all visible text regions and reading order, then run at least two OCR candidates on the same image. Keep all page images and private annotations outside this public repository.
