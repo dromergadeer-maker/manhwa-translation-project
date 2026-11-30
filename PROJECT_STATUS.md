@@ -53,13 +53,13 @@ Other related work has been mentioned separately (including a stitching notebook
 
 OCR, text detection, segmentation, translation, inpainting, and rendering tools are candidates until tested. Names previously considered include PaddleOCR, HunyuanOCR, LaMa Manga, and Bear; none is approved solely because it is new or popular.
 
-Select components through representative Korean and Chinese manhwa tests. Compare accuracy, coverage, consistency, speed, cost, reliability, and compatibility. Keep benchmark inputs and results so decisions can be revisited.
+Select components through representative English-translated comic tests first, then Korean, Chinese, and Japanese regression tests. Compare accuracy, coverage, consistency, speed, cost, reliability, and compatibility. Keep benchmark inputs and results so decisions can be revisited.
 
 ## Current milestone
 
 ### Milestone 0 — Project revival and first measurable test
 
-Status: **In progress — OCR foundation and CI baseline added**
+Status: **In progress — OCR normalization, English benchmark harness, and CI checks added**
 
 Completed:
 - Confirmed the intended direction and non-destructive development approach with the project owner.
@@ -70,13 +70,15 @@ Completed in the 2026-11-30 engineering audit:
 - Re-checked the repository tree and confirmed the two legacy source files remain present and unchanged.
 - Parsed the legacy notebook JSON: 334 cells, with no executed code-cell outputs saved.
 - Inspected the OCR path and documented confirmed language-configuration and page-ID/resume risks in `docs/ENGINEERING_AUDIT_2026-11-30.md`.
-- Added a standard-library OCR normalization package, provider-neutral contracts, six unit tests, and a GitHub Actions test workflow.
-- GitHub Actions run for commit `16b117883ce633a27cc91888bba79e419facb37d` completed successfully.
+- Added a standard-library OCR normalization package and provider-neutral contracts.
+- Added a dependency-free benchmark evaluator for CER, WER, region precision/recall/F1 using bounding-box IoU, and exact page-text comparison.
+- Added a manual annotation protocol and benchmark CLI; five new benchmark tests plus the six existing OCR normalization tests pass in GitHub Actions.
+- Latest verified CI run: [46450612819](https://github.com/dromergadeer-maker/manhwa-translation-project/actions/runs/46450612819) — success on commit `d54c4499507289343520e394ee746ae79fa8106e`.
 
 Still not completed:
-- A verified, reproducible OCR test on a representative Korean or Chinese manhwa page.
-- A comparison against at least one alternative OCR engine.
-- A recorded decision about the best OCR path for the next stage.
+- A real page image and manually verified English ground-truth annotation.
+- A comparison of at least two actual OCR engines on identical pages.
+- A model selection decision based on measured results.
 
 ## Language strategy (owner clarification — 2026-11-30)
 
@@ -92,7 +94,7 @@ This changes implementation and benchmarking priorities; it does not remove mult
 
 ## Immediate next action
 
-Run a small OCR benchmark on **one representative English-translated manhwa/manga page** (preferably a page with several speech bubbles, varied font sizes, and clear English text):
+Obtain one representative English-translated manhwa/manga page, annotate it manually, then run at least two OCR candidates through the new evaluator (preferably a page with several speech bubbles, varied font sizes, stylized text, and sound effects):
 
 1. Keep the original page unchanged.
 2. Run the first OCR candidate and save its raw output.
@@ -111,6 +113,9 @@ See [`docs/PROJECT_LOG_2026-11-30.md`](docs/PROJECT_LOG_2026-11-30.md) for the d
 
 ### 2026-11-30
 - Established the revival principles and architecture direction from the owner's stated requirements.
+- Added `src/manhwa_pipeline/ocr/benchmark.py`, `tests/test_ocr_benchmark.py`, and `docs/ENGLISH_OCR_BENCHMARK.md`.
+- The benchmark harness reports CER/WER, region detection precision/recall/F1 at a configurable bbox-IoU threshold, and exact normalized page text. It is dependency-free and has no real OCR benchmark data yet.
+- CI initially caught a whitespace-normalization defect in the evaluator; it was corrected and the latest CI run passed all 11 tests.
 - Created `project-revival` from `main`; no changes to `main` were intended.
 - Added the initial status record.
 - Audited the legacy notebook and documented confirmed OCR integration risks.
