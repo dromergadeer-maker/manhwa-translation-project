@@ -94,13 +94,13 @@ This changes implementation and benchmarking priorities; it does not remove mult
 
 ## Immediate next action
 
-Obtain one representative English-translated manhwa/manga page, annotate it manually, then compare **PaddleOCR PP-OCRv6** and **EasyOCR** through the new evaluator on identical inputs (preferably a page with several speech bubbles, varied font sizes, stylized text, and sound effects). This is a research shortlist, not a preselected winner:
+Run the private Google Colab notebook on 3–5 representative English-translated pages, inspect the raw PaddleOCR PP-OCRv6 and EasyOCR outputs, then prepare human-verified ground truth for a controlled accuracy comparison. The notebook is a test harness, not a preselected winner:
 
-1. Keep the original page unchanged.
-2. Run the first OCR candidate and save its raw output.
-3. Compare detected text and regions against a manually checked English reference transcription.
-4. Run a second candidate on the same page when practical.
-5. Record omissions, substitutions, region detection quality, runtime, setup issues, and the next action.
+1. Open `experiments/colab/English_Comic_OCR_Private_Benchmark_v0_1.ipynb` in Google Colab.
+2. Upload 3–5 pages directly into the temporary Colab runtime; do not upload page images to GitHub or ChatGPT.
+3. Run both pinned engines in CPU mode on the same unchanged images.
+4. Download the output ZIP, which excludes source images, and return its report for analysis.
+5. Treat this first run as OCR reconnaissance: CER/WER and detection scores still require manually verified ground truth.
 6. After the English baseline, test Korean, Chinese, and Japanese on representative pages when available.
 
 Do not build a large new framework before this experiment produces evidence.
@@ -127,3 +127,11 @@ See [`docs/PROJECT_LOG_2026-11-30.md`](docs/PROJECT_LOG_2026-11-30.md) for the d
 ## Change safety
 
 This branch is for inspection, documentation, experiments, and isolated improvements. Preserve the original notebook and code files. Before any future destructive change, migration, deletion, overwrite, or change to `main`, obtain explicit approval from the project owner.
+
+## Private Colab experiment path (2026-11-30)
+
+- Added `experiments/colab/English_Comic_OCR_Private_Benchmark_v0_1.ipynb` for mobile-friendly execution in Google Colab.
+- Added `docs/PRIVATE_COLAB_OCR_TRIAL.md` with Android steps and privacy boundaries.
+- The notebook runs PaddleOCR PP-OCRv6 and EasyOCR on the same uploaded English pages in CPU mode, records text/geometry/confidence/timing/environment, and exports a ZIP that deliberately excludes source images.
+- Colab is a Google-hosted runtime, not local processing. Images are not committed to GitHub or sent to ChatGPT by this workflow.
+- The first run is a real-engine reconnaissance test, not an accuracy benchmark: human-verified ground truth is still required for CER/WER and region precision/recall/F1.
