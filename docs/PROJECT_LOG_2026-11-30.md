@@ -80,3 +80,23 @@ A research-only shortlist was added to `docs/ENGLISH_OCR_BENCHMARK.md`:
 - ComiQ is recorded only as a comic-specific architecture lead for later bubble grouping/correction, not as a dependency or chosen engine.
 
 These are candidates from documentation review only. No model was installed or run, and no accuracy claim is made. Sources are linked in the benchmark protocol.
+
+
+## Work session — Private Colab OCR execution path (2026-11-30)
+
+Owner clarified that uploading comic pages to the ChatGPT conversation is not practical because of usage/attachment limits. The agreed alternative is temporary Google Colab processing, with the assistant analyzing exported text-only results.
+
+Added on `project-revival`:
+- `experiments/colab/English_Comic_OCR_Private_Benchmark_v0_1.ipynb`: mobile-friendly notebook to upload 3–5 private page images, run PaddleOCR PP-OCRv6 and EasyOCR in CPU mode, and export normalized OCR text, geometry, confidence, timings, versions, and errors.
+- `docs/PRIVATE_COLAB_OCR_TRIAL.md`: Android-oriented run instructions, privacy note, and interpretation limits.
+
+Privacy boundary:
+- The page images are uploaded to a temporary Google Colab runtime, not to GitHub and not to ChatGPT.
+- The notebook export ZIP intentionally excludes source images.
+- Colab processes images on Google's infrastructure; the user was informed of this before agreeing.
+- No Drive mount is used.
+
+Benchmark boundary:
+- This first Colab run captures real model outputs and runtime, but does not calculate accuracy. A manually verified reference annotation is still needed for CER/WER and region detection metrics.
+- Both engines are configured for CPU for a controlled first baseline. GPU comparison, if warranted, must be a separate recorded experiment.
+- No engine winner is selected before reviewing representative pages.
