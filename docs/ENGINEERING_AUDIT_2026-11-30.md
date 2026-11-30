@@ -47,3 +47,18 @@ The GitHub Actions run for commit `16b117883ce633a27cc91888bba79e419facb37d` com
 ## Safety
 
 No legacy file was edited or deleted. No secret, chapter image, or API key was added. No changes were made to `main`.
+
+
+## Language-priority clarification (owner, 2026-11-30)
+
+The normal input is expected to be an **English-translated edition** of Korean manhwa, Chinese manhua, or Japanese manga. The OCR and translation architecture must therefore be English-first, not original-language-first:
+
+- English OCR is the primary production path and first benchmark target.
+- Korean, Chinese (Simplified/Traditional where relevant), and Japanese remain supported secondary paths for untranslated pages or alternate editions.
+- Detect the actual language present in the page or text region; do not assume it from the work's origin.
+- Default translation direction: English → Arabic. Preserve configurable routes for other source languages.
+- Store source image, original OCR text, detected language, geometry, confidence, and provider metadata so downstream translation and QA can audit the result.
+
+This clarification supersedes the earlier suggestion to use a Korean/Chinese page as the first OCR benchmark. The benchmark should start with an English-translated page; multilingual tests follow once representative samples are available.
+
+The existing audit finding about the legacy PaddleOCR setup being hard-coded to `lang="en"` remains a configuration/adapter coupling issue, but English being the primary input language is now intentional. The implementation must still make language selection explicit and configurable rather than silently hard-coding English for every page.
