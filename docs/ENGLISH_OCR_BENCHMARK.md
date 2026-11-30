@@ -80,3 +80,19 @@ Do not collapse all quality into one score. Review omissions, substitutions, fal
 ## Next gate
 
 Obtain one representative English-translated page and create a manually verified annotation. Then integrate at least two candidate OCR engines behind the provider-neutral adapter and run the same page set. No engine is selected before those results exist.
+
+
+## Initial candidate shortlist (research only; not a model selection)
+
+The first fair comparison should use two independently runnable OCR pipelines on the same page:
+
+1. **PaddleOCR PP-OCRv6** — first candidate. Official documentation describes tiny/small/medium tiers and one 50-language model covering English, Chinese, Japanese, and 46 Latin-script languages. The vendor reports gains over PP-OCRv5, but those figures are not comic-page benchmark results and must not be treated as our expected accuracy. Korean is not listed among the PP-OCRv6 50 languages in the overview; Korean support should be tested separately through an appropriate Korean-capable model (for example, the PP-OCRv5 Korean mobile recognizer) or another provider.
+   - Official overview: https://github.com/PaddlePaddle/PaddleOCR/blob/main/docs/index.en.md
+   - Current pipeline guide: https://www.paddleocr.ai/main/en/version3.x/pipeline_usage/OCR.html
+
+2. **EasyOCR** — independent baseline/fallback candidate. Its official repository documents 80+ languages, text boxes plus recognized text and confidence, and CPU-only operation through `gpu=False`. It uses a different recognition/detection stack, making it a useful comparison rather than a second Paddle configuration. Its older release cadence and resource footprint should be checked during setup and runtime measurements.
+   - Official repository: https://github.com/JaidedAI/EasyOCR
+
+**Comic-specific research lead, not a benchmark engine:** [ComiQ](https://github.com/StoneSteel27/ComiQ) combines PP-OCRv6 or EasyOCR with a vision-language stage for grouping fragmented detections into bubbles and cleaning recognition output. This is relevant to later bubble reconstruction, but it adds extra dependencies and a vision-model endpoint; do not adopt it as a core dependency before auditing its requirements, privacy implications, and whether its correction stage masks raw OCR errors.
+
+The initial experiment should compare PP-OCRv6 and EasyOCR raw outputs first, with identical page images and no LLM correction. A later cascade experiment can add bubble grouping or vision-based correction as a separate stage so gains and failure modes remain attributable.
