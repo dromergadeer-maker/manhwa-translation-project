@@ -43,7 +43,7 @@ def _iou(a: tuple[float, float, float, float], b: tuple[float, float, float, flo
 
 def _clean(text: str) -> str:
     # Case-insensitive; ignore whitespace differences but preserve punctuation.
-    return re.sub(r"\\s+", "", text).casefold()
+    return re.sub(r"\s+", "", text).casefold()
 
 
 def _edit_distance(a: str, b: str) -> int:
@@ -171,7 +171,7 @@ def main() -> None:
     report = evaluate_page(reference, prediction, iou_threshold=args.iou_threshold)
     rendered = json.dumps(report, ensure_ascii=False, indent=2)
     if args.output:
-        Path(args.output).write_text(rendered + "\\n", encoding="utf-8")
+        Path(args.output).write_text(rendered + "\n", encoding="utf-8")
     print(rendered)
 
 
