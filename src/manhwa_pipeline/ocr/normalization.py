@@ -8,7 +8,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, field
 from math import isfinite
 from pathlib import Path
-from typing import Any, Callable, Iterable, Mapping, Optional, Sequence
+from typing import Any, Callable, Mapping, Optional
 
 
 Point = tuple[float, float]
@@ -189,8 +189,12 @@ def normalize_ocr_output(
         # PaddleOCR 2.x commonly wraps the page's detections in one outer list.
         if len(records) == 1 and isinstance(records[0], (list, tuple)):
             first = records[0]
-            if first and not _is_legacy_detection(first[0]):
+            # Unwrap only when the first child is itself a detection pair.
+            # A direct, unwrapped detection list must remain untouched.
+            if first and _is_legacy_detection(first[0]):
                 records = list(first)
+            elif not first:
+                records = []
     else:
         raise ValueError(f"Unsupported OCR output type: {type(raw_output).__name__}")
 
