@@ -94,7 +94,7 @@ This changes implementation and benchmarking priorities; it does not remove mult
 
 ## Immediate next action
 
-Obtain one representative English-translated manhwa/manga page, annotate it manually, then run at least two OCR candidates through the new evaluator (preferably a page with several speech bubbles, varied font sizes, stylized text, and sound effects):
+Obtain one representative English-translated manhwa/manga page, annotate it manually, then compare **PaddleOCR PP-OCRv6** and **EasyOCR** through the new evaluator on identical inputs (preferably a page with several speech bubbles, varied font sizes, stylized text, and sound effects). This is a research shortlist, not a preselected winner:
 
 1. Keep the original page unchanged.
 2. Run the first OCR candidate and save its raw output.
