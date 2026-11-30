@@ -78,15 +78,28 @@ Still not completed:
 - A comparison against at least one alternative OCR engine.
 - A recorded decision about the best OCR path for the next stage.
 
+## Language strategy (owner clarification — 2026-11-30)
+
+The usual input is an **English-translated edition** of a Korean manhwa, Chinese manhua, or Japanese manga. Therefore:
+
+- **English OCR is the primary path and first benchmark priority.**
+- Korean, Chinese (Simplified/Traditional as relevant), and Japanese remain supported secondary source-language paths for pages without an English edition.
+- Detect the language actually present on each page/region; never infer page language solely from the work's country or original language.
+- The default translation direction is English → Arabic. Other detected source languages must remain available as alternate routes.
+- Keep the original image and OCR text, detected language, geometry, confidence, and provider metadata for traceability.
+
+This changes implementation and benchmarking priorities; it does not remove multilingual support.
+
 ## Immediate next action
 
-Run a small OCR benchmark on **one representative page** (preferably a page with several speech bubbles and clear Korean or Chinese text):
+Run a small OCR benchmark on **one representative English-translated manhwa/manga page** (preferably a page with several speech bubbles, varied font sizes, and clear English text):
 
 1. Keep the original page unchanged.
 2. Run the first OCR candidate and save its raw output.
-3. Compare detected text and regions against a manually checked reference transcription.
+3. Compare detected text and regions against a manually checked English reference transcription.
 4. Run a second candidate on the same page when practical.
 5. Record omissions, substitutions, region detection quality, runtime, setup issues, and the next action.
+6. After the English baseline, test Korean, Chinese, and Japanese on representative pages when available.
 
 Do not build a large new framework before this experiment produces evidence.
 
@@ -100,7 +113,7 @@ Do not build a large new framework before this experiment produces evidence.
 - Added a dependency-light OCR normalization package and six contract tests.
 - Added GitHub Actions CI; the test run completed successfully.
 - Preserved both original code files without modification.
-- Next: fix manifest page-ID propagation in the integration bridge, then obtain one representative Korean or Chinese manhwa page for a real OCR benchmark.
+- Next: fix manifest page-ID propagation in the integration bridge, then benchmark English OCR on a representative translated page. Keep Korean, Chinese, and Japanese as secondary language paths.
 
 ## Change safety
 
