@@ -1,0 +1,82 @@
+# English OCR Benchmark — Protocol v0.1
+
+## Purpose
+
+Compare OCR candidates on the same English-translated comic pages using reproducible inputs, manually checked ground truth, and a common report format. The benchmark must not select a model based on reputation or a single attractive sample.
+
+## Current status
+
+- Harness and metric contract: implemented in the repository.
+- Real page samples and human reference annotations: **not yet supplied**.
+- OCR engines compared: **none yet**.
+- Accuracy or speed claims: **none**. Synthetic unit fixtures validate metric code only; they are not OCR benchmark results.
+
+## Input convention
+
+One page annotation is UTF-8 JSON:
+
+```json
+{
+  "page_id": "seriesA-chapter001-page0001",
+  "image": "private-dataset/seriesA/page0001.png",
+  "language": "en",
+  "image_width": 800,
+  "image_height": 1200,
+  "regions": [
+    {
+      "text_id": "r001",
+      "text": "The exact visible English text!",
+      "bbox": [120, 140, 410, 225],
+      "reading_order": 1,
+      "region_type": "speech_bubble"
+    }
+  ]
+}
+```
+
+Rules:
+- Transcribe exactly what is visibly printed; preserve punctuation, capitalization, spelling, and line/reading order.
+- Do not silently correct grammar or spelling.
+- Include speech bubbles, narration boxes, signs, and meaningful sound effects; label their `region_type`.
+- Use pixel coordinates in the original image. `bbox` is `[x_min, y_min, x_max, y_max]`.
+- Keep source image and annotations private/local; never commit copyrighted page images or personal files to this public repository.
+- Record uncertain or partly obscured text explicitly in annotation notes; do not guess silently.
+
+## Prediction input
+
+Use the JSON output of `OCRPageResult.to_dict()`, containing `page_id`, `image`, `engine`, and `regions`. Each region should contain `text` and either `bbox` or `polygon`; optional confidence and language are retained for later analysis.
+
+## Run the evaluator
+
+From the repository root:
+
+```bash
+PYTHONPATH=src python -m manhwa_pipeline.ocr.benchmark \
+  --reference path/to/reference.json \
+  --prediction path/to/prediction.json \
+  --output path/to/report.json
+```
+
+## Metrics and interpretation
+
+- **CER** (Character Error Rate): edit distance over concatenated page text, divided by reference character count. Whitespace and letter case are ignored; punctuation is preserved.
+- **WER** (Word Error Rate): whitespace-tokenized edit distance, case-insensitive; punctuation remains attached to tokens.
+- **Region precision / recall / F1**: one-to-one greedy match using axis-aligned bounding-box IoU (default threshold 0.50). This is a baseline metric; it does not assess polygon shape.
+- **Exact page text**: whether the concatenated OCR text exactly matches the reference after CER normalization.
+- Keep both reference and prediction regions in human-verified reading order for page-level text metrics.
+
+Do not collapse all quality into one score. Review omissions, substitutions, false detections, reading order, stylized fonts, sound effects, and confidence separately. A candidate with lower CER but missed bubbles may still be unsuitable.
+
+## Fair comparison procedure
+
+1. Freeze a small representative English page set and its reference annotations.
+2. Run every candidate on identical original images, with documented preprocessing and model settings.
+3. Record model/version, runtime environment, CPU/GPU, preprocessing, language setting, elapsed time, memory if available, and failures.
+4. Save raw provider output as well as normalized output and metric report.
+5. Do not tune one engine on the test pages while leaving others untuned; document any tuning split.
+6. Review every page manually. Add hard examples: stylized fonts, small text, rotated text, overlapping art, long vertical pages, sound effects, and low contrast.
+7. Only after a stable English baseline, add Korean, Chinese (Simplified/Traditional as relevant), and Japanese regression sets.
+
+## Next gate
+
+Obtain one representative English-translated page and create a manually verified annotation. Then integrate at least two candidate OCR engines behind the provider-neutral adapter and run the same page set. No engine is selected before those results exist.
