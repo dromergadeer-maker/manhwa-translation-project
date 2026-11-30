@@ -79,7 +79,7 @@ Do not collapse all quality into one score. Review omissions, substitutions, fal
 
 ## Next gate
 
-Obtain one representative English-translated page and create a manually verified annotation. Then integrate at least two candidate OCR engines behind the provider-neutral adapter and run the same page set. No engine is selected before those results exist.
+First run the private Colab notebook on 3–5 representative English-translated pages to capture real PaddleOCR PP-OCRv6 and EasyOCR outputs on identical images. The notebook and Android instructions are documented in `docs/PRIVATE_COLAB_OCR_TRIAL.md`. Its export excludes source images. Then create a manually verified annotation for at least one page and calculate CER/WER and region metrics. No engine is selected before those results exist.
 
 
 ## Initial candidate shortlist (research only; not a model selection)
