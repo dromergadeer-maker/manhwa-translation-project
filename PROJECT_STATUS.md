@@ -1,6 +1,6 @@
 # Project Status — Manhwa Translation Project
 
-Last updated: 2026-11-30
+Last updated: 2026-12-01
 
 ## Project goal
 
@@ -75,10 +75,17 @@ Completed in the 2026-11-30 engineering audit:
 - Added a manual annotation protocol and benchmark CLI; five new benchmark tests plus the six existing OCR normalization tests pass in GitHub Actions.
 - Latest verified CI run: [46450612819](https://github.com/dromergadeer-maker/manhwa-translation-project/actions/runs/46450612819) — success on commit `d54c4499507289343520e394ee746ae79fa8106e`.
 
+Completed since the initial audit:
+- Ran the private Colab trial on five English-translated comic pages using PaddleOCR PP-OCRv6 and EasyOCR on identical inputs.
+- All 10 engine-page runs completed; no run failed.
+- Captured raw OCR text, region counts, confidence values, and per-page elapsed time. The text-only baseline and limitations are recorded in `docs/PRIVATE_OCR_BASELINE_2026-12-01.md`.
+- Added an explicit manifest `page_id` override to `CallableOCRAdapter`, with tests, so a temporary upload filename cannot silently replace the stable page identity.
+
 Still not completed:
-- A real page image and manually verified English ground-truth annotation.
-- A comparison of at least two actual OCR engines on identical pages.
-- A model selection decision based on measured results.
+- Manually verified ground-truth text and region annotations; therefore CER/WER and detection accuracy remain unmeasured.
+- Review of the owner's earlier OCR, stitching, and supporting notebooks; those notebooks have not yet been supplied for inspection.
+- A final OCR engine selection. PaddleOCR is only the current first candidate, not an approved winner.
+- Representative Korean, Chinese (Simplified/Traditional), and Japanese regression tests.
 
 ## Language strategy (owner clarification — 2026-11-30)
 
@@ -94,17 +101,13 @@ This changes implementation and benchmarking priorities; it does not remove mult
 
 ## Immediate next action
 
-Run the private Google Colab notebook on 3–5 representative English-translated pages, inspect the raw PaddleOCR PP-OCRv6 and EasyOCR outputs, then prepare human-verified ground truth for a controlled accuracy comparison. The notebook is a test harness, not a preselected winner:
+Convert the first reconnaissance run into a measured baseline:
 
-1. Open `experiments/colab/English_Comic_OCR_Private_Benchmark_v0_1.ipynb` in Google Colab.
-2. Upload 3–5 pages directly into the temporary Colab runtime; do not upload page images to GitHub or ChatGPT.
-3. Run both pinned engines in CPU mode on the same unchanged images.
-4. Download the output ZIP, which excludes source images, and return its report for analysis.
-5. Treat this first run as OCR reconnaissance: CER/WER and detection scores still require manually verified ground truth.
-6. After the English baseline, test Korean, Chinese, and Japanese on representative pages when available.
-
-Do not build a large new framework before this experiment produces evidence.
-
+1. Create manually verified ground truth for `page_001_002`, preserving every visible text region and reading order.
+2. Run the benchmark evaluator against both saved engine outputs; report CER, WER, region precision/recall/F1, and exact omissions/substitutions.
+3. Keep `page_005_007` as a hard-case page for dense/small text and false-detection review.
+4. Review the owner's earlier OCR, stitching, and supporting notebooks when supplied. Keep source notebooks private during intake; extract only audited, reusable components into the public repository.
+5. After the English path is measured, add Korean, Chinese (Simplified/Traditional), and Japanese regression samples.
 ## Session hand-off record
 
 See [`docs/PROJECT_LOG_2026-11-30.md`](docs/PROJECT_LOG_2026-11-30.md) for the durable session log, confirmed language strategy, commit references, current limitations, automation state, and next task.
@@ -135,3 +138,13 @@ This branch is for inspection, documentation, experiments, and isolated improvem
 - The notebook runs PaddleOCR PP-OCRv6 and EasyOCR on the same uploaded English pages in CPU mode, records text/geometry/confidence/timing/environment, and exports a ZIP that deliberately excludes source images.
 - Colab is a Google-hosted runtime, not local processing. Images are not committed to GitHub or sent to ChatGPT by this workflow.
 - The first run is a real-engine reconnaissance test, not an accuracy benchmark: human-verified ground truth is still required for CER/WER and region precision/recall/F1.
+
+
+## Progress log — 2026-12-01
+
+- Completed a private English OCR reconnaissance run on five pages: 10/10 engine-page runs succeeded, with no failures.
+- Mean reported page time: PaddleOCR PP-OCRv6 12.84 s; EasyOCR 26.93 s (about 2.10× slower in this run). These are descriptive timings, not a controlled latency benchmark.
+- Region counts were equal on four pages; the dense `page_005_007` differed substantially (21 PaddleOCR regions vs 38 EasyOCR regions). Without ground truth, neither count can be called correct.
+- OCR accuracy remains unmeasured until a human reference annotation is prepared.
+- Added explicit manifest page-ID propagation to the provider-neutral callable adapter; filename stem remains a backward-compatible fallback.
+- Added an intake protocol for reviewing prior notebooks without publishing private images, outputs, or secrets.

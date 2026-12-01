@@ -100,3 +100,41 @@ Benchmark boundary:
 - This first Colab run captures real model outputs and runtime, but does not calculate accuracy. A manually verified reference annotation is still needed for CER/WER and region detection metrics.
 - Both engines are configured for CPU for a controlled first baseline. GPU comparison, if warranted, must be a separate recorded experiment.
 - No engine winner is selected before reviewing representative pages.
+
+
+## Work session — first private OCR reconnaissance results (2026-12-01)
+
+The owner returned the text-only summary from the private Colab trial. It reports five English-translated comic pages and 10 successful engine-page runs (five pages × two engines), with zero failed runs.
+
+### Descriptive timing summary
+
+| Page | PaddleOCR PP-OCRv6 (s) | EasyOCR (s) |
+|---|---:|---:|
+| page_001_002 | 13.8171 | 24.8059 |
+| page_002_003 | 10.0260 | 28.0044 |
+| page_003_004 | 12.6508 | 28.5559 |
+| page_004_005 | 13.2306 | 22.5030 |
+| page_005_007 | 14.4635 | 30.7807 |
+| **Mean** | **12.84** | **26.93** |
+
+PaddleOCR was about 2.10× faster by mean per-page time in this single run. No repeated trials, warm-up separation, memory readings, or confidence calibration were supplied, so this is reconnaissance rather than a stable performance benchmark.
+
+### Qualitative observations
+
+- Both engines returned the same region count on the first four pages (9, 5, 12, and 11 respectively).
+- On `page_005_007`, PaddleOCR returned 21 regions and EasyOCR 38. The EasyOCR summary contains many fragmented/low-confidence strings; the PaddleOCR summary is more coherent overall but also includes malformed text and stray non-English characters.
+- PaddleOCR's displayed confidence values are often very high even where the transcription appears wrong. Confidence must not be treated as calibrated correctness or used as the only QA gate.
+- Confidence values from different providers are not directly comparable without calibration.
+- These observations do not establish CER/WER, recall, precision, or a final engine winner. The original page images and human-verified reference text are still needed for those measures; the images must remain outside the public repository.
+
+### Provisional decision
+
+Keep PaddleOCR PP-OCRv6 as the first candidate for the next English test because of its speed and more coherent output in this sample. Keep EasyOCR as an independent comparison/fallback candidate. Do not remove either engine or call this a final selection.
+
+### Integration hardening
+
+The earlier audit identified that the callable OCR adapter used the image filename stem as `page_id`, which can differ from a manifest-generated ID and break persistence/resume matching. The adapter now accepts an explicit keyword-only `page_id`; the filename stem remains the fallback for existing callers. Contract tests cover explicit IDs, fallback behavior, and blank-ID rejection.
+
+### Pending notebook comparison
+
+The owner plans to provide earlier OCR, stitching, and supporting notebooks for review. They have not yet been received or audited. See `docs/LEGACY_NOTEBOOK_REVIEW_PROTOCOL.md` for the non-destructive intake and comparison rules.

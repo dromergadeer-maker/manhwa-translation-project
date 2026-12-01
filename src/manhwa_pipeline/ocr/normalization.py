@@ -220,14 +220,29 @@ class CallableOCRAdapter:
         self.ocr_function = ocr_function
         self.name = engine_name
 
-    def recognize(self, image_path: str | Path) -> OCRPageResult:
+    def recognize(
+        self,
+        image_path: str | Path,
+        *,
+        page_id: str | None = None,
+    ) -> OCRPageResult:
+        """Recognize one image, preferring an explicit manifest page ID.
+
+        The filename stem is only a fallback. Callers that manage a page
+        manifest should pass its stable ID so persistence and resume logic
+        cannot silently diverge from the manifest.
+        """
         path = Path(image_path)
         if not path.is_file():
             raise FileNotFoundError(path)
+        resolved_page_id = path.stem if page_id is None else str(page_id)
+        resolved_page_id = resolved_page_id.strip()
+        if not resolved_page_id:
+            raise ValueError("page_id must not be empty")
         raw = self.ocr_function(str(path))
         return normalize_ocr_output(
             raw,
-            page_id=path.stem,
+            page_id=resolved_page_id,
             image=path.name,
             engine=self.name,
         )

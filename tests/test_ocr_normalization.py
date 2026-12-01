@@ -1,7 +1,9 @@
 """Dependency-free contract tests for OCR result normalization."""
+import tempfile
 import unittest
+from pathlib import Path
 
-from manhwa_pipeline.ocr import normalize_ocr_output
+from manhwa_pipeline.ocr import CallableOCRAdapter, normalize_ocr_output
 
 
 class OCRNormalizationTests(unittest.TestCase):
@@ -54,6 +56,39 @@ class OCRNormalizationTests(unittest.TestCase):
             normalize_ocr_output(
                 [42], page_id="p", image="p.png", engine="test"
             )
+
+    def test_callable_adapter_uses_explicit_manifest_page_id(self):
+        with tempfile.TemporaryDirectory() as directory:
+            image_path = Path(directory) / "upload_name.png"
+            image_path.write_bytes(b"test fixture")
+            adapter = CallableOCRAdapter(
+                lambda _: [{"text": "hello"}],
+                engine_name="fake",
+            )
+            result = adapter.recognize(image_path, page_id="manifest-page-0007")
+        self.assertEqual(result.page_id, "manifest-page-0007")
+
+    def test_callable_adapter_keeps_filename_stem_as_fallback(self):
+        with tempfile.TemporaryDirectory() as directory:
+            image_path = Path(directory) / "page_0008.png"
+            image_path.write_bytes(b"test fixture")
+            adapter = CallableOCRAdapter(
+                lambda _: [{"text": "hello"}],
+                engine_name="fake",
+            )
+            result = adapter.recognize(image_path)
+        self.assertEqual(result.page_id, "page_0008")
+
+    def test_callable_adapter_rejects_blank_manifest_page_id(self):
+        with tempfile.TemporaryDirectory() as directory:
+            image_path = Path(directory) / "page.png"
+            image_path.write_bytes(b"test fixture")
+            adapter = CallableOCRAdapter(
+                lambda _: [{"text": "hello"}],
+                engine_name="fake",
+            )
+            with self.assertRaises(ValueError):
+                adapter.recognize(image_path, page_id="   ")
 
 
 if __name__ == "__main__":
