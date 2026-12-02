@@ -36,7 +36,7 @@ This avoids hiding reading-order failures inside page-level CER/WER.
   - a constructed case where greedy matching undercounts true positives;
   - reversed reading order;
   - fewer than two matched regions.
-- The full repository CI must be checked after the commit; no claim is made here about GitHub Actions until its result is retrieved.
+- GitHub Actions CI run [46933422531](https://github.com/dromergadeer-maker/manhwa-translation-project/actions/runs/46933422531) completed successfully on this commit. The job log confirms **17 tests passed**.
 
 ## Boundaries and next work
 
