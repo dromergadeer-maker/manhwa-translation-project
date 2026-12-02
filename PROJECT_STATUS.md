@@ -1,6 +1,6 @@
 # Project Status — Manhwa Translation Project
 
-Last updated: 2026-12-01
+Last updated: 2026-12-02
 
 ## Project goal
 
@@ -148,3 +148,14 @@ This branch is for inspection, documentation, experiments, and isolated improvem
 - OCR accuracy remains unmeasured until a human reference annotation is prepared.
 - Added explicit manifest page-ID propagation to the provider-neutral callable adapter; filename stem remains a backward-compatible fallback.
 - Added an intake protocol for reviewing prior notebooks without publishing private images, outputs, or secrets.
+
+
+## Progress log — 2026-12-02
+
+- Re-inspected the live `project-revival` branch before making changes. Its head was `409a807aeae625cb6da3f229ce4d2d165bc85273`; `main` remains the repository default branch and was not changed.
+- Reviewed the current OCR benchmark implementation and identified a metric weakness: greedy highest-IoU-first region matching can undercount true positives when one prediction is a strong candidate for two references but a second valid assignment exists.
+- Replaced greedy assignment with a dependency-free augmenting-path matcher that maximizes the number of valid one-to-one matches above the IoU threshold. It prefers higher-IoU candidates locally but does not claim to maximize the global IoU sum.
+- Added pairwise reading-order accuracy for geometrically matched regions, reported separately from transcription CER/WER and detection precision/recall/F1. The metric is undefined when fewer than two regions match.
+- Added regression tests for the greedy-matching failure case, reversed reading order, and insufficient matched regions. Local isolated benchmark suite: 8 tests passed. Full repository CI is the final integration check for this commit.
+- No real page annotation or prior user notebook was available in this run. OCR accuracy remains unmeasured; the private 5-page report is still reconnaissance only. No source images, raw page outputs, secrets, or legacy notebook files were added or modified.
+- Next: use the user's private notebook exports for a code/evidence audit when supplied; meanwhile obtain manual ground truth for `page_001_002` and run the benchmark against both raw engine outputs.

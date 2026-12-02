@@ -81,6 +81,87 @@ def _ordered_text(regions: Iterable[dict[str, Any]]) -> str:
     return " ".join(str(r.get("text", "")) for r in regions)
 
 
+def _match_regions(
+    refs: list[dict[str, Any]],
+    preds: list[dict[str, Any]],
+    *,
+    iou_threshold: float,
+) -> list[tuple[int, int, float]]:
+    """Return a maximum-cardinality one-to-one matching above the IoU threshold.
+
+    A greedy highest-IoU-first assignment can strand a second reference region
+    even when a valid two-pair assignment exists. This augmenting-path matcher
+    maximizes the number of valid pairs; it visits higher-IoU candidates first
+    for deterministic tie preference, but does not claim globally maximum total IoU.
+    """
+    adjacency: list[list[tuple[int, float]]] = []
+    for ref in refs:
+        rb = _bbox(ref)
+        candidates: list[tuple[int, float]] = []
+        if rb is not None:
+            for pi, pred in enumerate(preds):
+                pb = _bbox(pred)
+                if pb is not None:
+                    score = _iou(rb, pb)
+                    if score >= iou_threshold:
+                        candidates.append((pi, score))
+        candidates.sort(key=lambda item: (-item[1], item[0]))
+        adjacency.append(candidates)
+
+    prediction_to_reference: dict[int, int] = {}
+
+    def augment(reference_index: int, visited_predictions: set[int]) -> bool:
+        for prediction_index, _score in adjacency[reference_index]:
+            if prediction_index in visited_predictions:
+                continue
+            visited_predictions.add(prediction_index)
+            previous_reference = prediction_to_reference.get(prediction_index)
+            if previous_reference is None or augment(previous_reference, visited_predictions):
+                prediction_to_reference[prediction_index] = reference_index
+                return True
+        return False
+
+    # Constrained references first reduces unnecessary reassignments. The
+    # augmenting-path step still guarantees maximum cardinality.
+    reference_order = sorted(
+        range(len(refs)),
+        key=lambda ri: (len(adjacency[ri]), -adjacency[ri][0][1] if adjacency[ri] else 0.0, ri),
+    )
+    for reference_index in reference_order:
+        augment(reference_index, set())
+
+    matches = []
+    for prediction_index, reference_index in prediction_to_reference.items():
+        score = next(
+            score for candidate_index, score in adjacency[reference_index]
+            if candidate_index == prediction_index
+        )
+        matches.append((reference_index, prediction_index, score))
+    return sorted(matches, key=lambda item: item[0])
+
+
+def _reading_order_metrics(matches: list[tuple[int, int, float]]) -> dict[str, Any]:
+    """Measure pairwise order agreement among geometrically matched regions."""
+    concordant = 0
+    discordant = 0
+    for left in range(len(matches)):
+        _ref_left, pred_left, _ = matches[left]
+        for right in range(left + 1, len(matches)):
+            _ref_right, pred_right, _ = matches[right]
+            # Matches are sorted by reference index, so reference order is ascending.
+            if pred_left < pred_right:
+                concordant += 1
+            else:
+                discordant += 1
+    pairs = concordant + discordant
+    return {
+        "matched_region_pairs": pairs,
+        "concordant_pairs": concordant,
+        "discordant_pairs": discordant,
+        "pairwise_accuracy": concordant / pairs if pairs else None,
+    }
+
+
 def evaluate_page(
     reference: dict[str, Any],
     prediction: dict[str, Any],
@@ -93,27 +174,7 @@ def evaluate_page(
     refs = list(reference.get("regions", []))
     preds = list(prediction.get("regions", []))
 
-    candidates: list[tuple[float, int, int]] = []
-    for ri, ref in enumerate(refs):
-        rb = _bbox(ref)
-        if rb is None:
-            continue
-        for pi, pred in enumerate(preds):
-            pb = _bbox(pred)
-            if pb is not None:
-                score = _iou(rb, pb)
-                if score >= iou_threshold:
-                    candidates.append((score, ri, pi))
-    candidates.sort(reverse=True)
-
-    used_refs: set[int] = set()
-    used_preds: set[int] = set()
-    matches: list[tuple[int, int, float]] = []
-    for score, ri, pi in candidates:
-        if ri not in used_refs and pi not in used_preds:
-            used_refs.add(ri)
-            used_preds.add(pi)
-            matches.append((ri, pi, score))
+    matches = _match_regions(refs, preds, iou_threshold=iou_threshold)
 
     ref_text = _clean(_ordered_text(refs))
     pred_text = _clean(_ordered_text(preds))
@@ -134,11 +195,13 @@ def evaluate_page(
             "true_positive": tp, "false_positive": fp, "false_negative": fn,
             "precision": precision, "recall": recall, "f1": f1,
             "iou_threshold": iou_threshold,
+            "matching": "maximum_cardinality_augmenting_paths",
             "matched_pairs": [
                 {"reference_index": ri, "prediction_index": pi, "bbox_iou": score}
                 for ri, pi, score in matches
             ],
         },
+        "reading_order": _reading_order_metrics(matches),
         "transcription": {
             "character_errors": char_errors,
             "reference_characters": len(ref_text),
@@ -153,7 +216,8 @@ def evaluate_page(
             "CER ignores whitespace and letter case but preserves punctuation.",
             "WER is whitespace-tokenized and case-insensitive; punctuation remains attached.",
             "Page transcription metrics use supplied region order; keep both lists in reading order.",
-            "Detection uses greedy one-to-one matching by bounding-box IoU, not polygon IoU.",
+            "Detection uses maximum-cardinality one-to-one matching over axis-aligned bbox IoU candidates; ties prefer higher IoU locally, not a globally maximum IoU sum.",
+            "Reading-order pairwise accuracy is computed only among geometrically matched regions; missed and extra regions are reported separately.",
         ],
     }
 

@@ -27,6 +27,7 @@ class OCRBenchmarkTests(unittest.TestCase):
         self.assertEqual(result["region_detection"]["f1"], 1.0)
         self.assertEqual(result["transcription"]["cer"], 0.0)
         self.assertTrue(result["transcription"]["exact_page_text"])
+        self.assertEqual(result["reading_order"]["pairwise_accuracy"], 1.0)
 
     def test_detects_missing_and_extra_regions(self):
         prediction = {
@@ -63,6 +64,50 @@ class OCRBenchmarkTests(unittest.TestCase):
     def test_invalid_iou_threshold_is_rejected(self):
         with self.assertRaises(ValueError):
             evaluate_page(self.reference, {"regions": []}, iou_threshold=1.5)
+
+    def test_matching_maximizes_valid_pairs_not_greedy_iou(self):
+        reference = {
+            "regions": [
+                {"text": "A", "bbox": [0, 0, 100, 100]},
+                {"text": "B", "bbox": [35, 0, 135, 100]},
+            ]
+        }
+        prediction = {
+            "regions": [
+                {"text": "A1", "bbox": [5, 0, 105, 100]},
+                {"text": "A2", "bbox": [0, 0, 60, 100]},
+            ]
+        }
+        result = evaluate_page(reference, prediction, iou_threshold=0.5)
+        self.assertEqual(result["region_detection"]["true_positive"], 2)
+        self.assertEqual(result["region_detection"]["f1"], 1.0)
+        self.assertEqual(
+            result["region_detection"]["matching"],
+            "maximum_cardinality_augmenting_paths",
+        )
+
+    def test_reading_order_reports_reversed_matched_regions(self):
+        prediction = {
+            "regions": [
+                {"text": "Watch out.", "bbox": [0, 50, 100, 90]},
+                {"text": "Hello there!", "bbox": [0, 0, 100, 40]},
+            ]
+        }
+        result = evaluate_page(self.reference, prediction)
+        order = result["reading_order"]
+        self.assertEqual(order["matched_region_pairs"], 1)
+        self.assertEqual(order["concordant_pairs"], 0)
+        self.assertEqual(order["discordant_pairs"], 1)
+        self.assertEqual(order["pairwise_accuracy"], 0.0)
+
+    def test_reading_order_is_undefined_with_fewer_than_two_matches(self):
+        prediction = {
+            "regions": [
+                {"text": "Hello there!", "bbox": [0, 0, 100, 40]},
+            ]
+        }
+        result = evaluate_page(self.reference, prediction)
+        self.assertIsNone(result["reading_order"]["pairwise_accuracy"])
 
 
 if __name__ == "__main__":

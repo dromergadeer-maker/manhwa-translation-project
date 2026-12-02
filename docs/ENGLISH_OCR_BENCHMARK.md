@@ -61,11 +61,12 @@ PYTHONPATH=src python -m manhwa_pipeline.ocr.benchmark \
 
 - **CER** (Character Error Rate): edit distance over concatenated page text, divided by reference character count. Whitespace and letter case are ignored; punctuation is preserved.
 - **WER** (Word Error Rate): whitespace-tokenized edit distance, case-insensitive; punctuation remains attached to tokens.
-- **Region precision / recall / F1**: one-to-one greedy match using axis-aligned bounding-box IoU (default threshold 0.50). This is a baseline metric; it does not assess polygon shape.
+- **Region precision / recall / F1**: maximum-cardinality one-to-one matching over axis-aligned bounding-box IoU candidates (default threshold 0.50). This avoids a greedy assignment undercounting valid matches; it does not assess polygon shape or globally maximize total IoU.
+- **Reading-order pairwise accuracy**: among geometrically matched regions, compare the relative order of every matched pair. It is undefined when fewer than two regions match; omissions and extra detections remain separate detection metrics.
 - **Exact page text**: whether the concatenated OCR text exactly matches the reference after CER normalization.
 - Keep both reference and prediction regions in human-verified reading order for page-level text metrics.
 
-Do not collapse all quality into one score. Review omissions, substitutions, false detections, reading order, stylized fonts, sound effects, and confidence separately. A candidate with lower CER but missed bubbles may still be unsuitable.
+Do not collapse all quality into one score. Review omissions, substitutions, false detections, reading order, stylized fonts, sound effects, and confidence separately. The reading-order metric only evaluates pairs that were geometrically matched; it cannot score the ordering of missed regions. A candidate with lower CER but missed bubbles may still be unsuitable.
 
 ## Fair comparison procedure
 
