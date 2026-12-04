@@ -109,6 +109,19 @@ class OCRBenchmarkTests(unittest.TestCase):
         result = evaluate_page(self.reference, prediction)
         self.assertIsNone(result["reading_order"]["pairwise_accuracy"])
 
+    def test_non_finite_and_degenerate_boxes_are_unmatched(self):
+        prediction = {
+            "regions": [
+                {"text": "bad-nan", "bbox": [0, 0, float("nan"), 40]},
+                {"text": "bad-inf", "bbox": [0, 0, float("inf"), 40]},
+                {"text": "degenerate", "bbox": [10, 10, 10, 20]},
+            ]
+        }
+        result = evaluate_page(self.reference, prediction)
+        self.assertEqual(result["region_detection"]["true_positive"], 0)
+        self.assertEqual(result["region_detection"]["false_positive"], 3)
+        self.assertEqual(result["region_detection"]["false_negative"], 2)
+
 
 if __name__ == "__main__":
     unittest.main()
