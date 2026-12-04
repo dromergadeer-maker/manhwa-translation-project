@@ -48,7 +48,7 @@ def _iou(a: tuple[float, float, float, float], b: tuple[float, float, float, flo
 
 def _clean(text: str) -> str:
     # Case-insensitive; ignore whitespace differences but preserve punctuation.
-    return re.sub(r"\\s+", "", text).casefold()
+    return re.sub(r"\s+", "", text).casefold()
 
 
 def _edit_distance(a: str, b: str) -> int:
