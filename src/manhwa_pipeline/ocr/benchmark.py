@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+from math import isfinite
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -23,10 +24,14 @@ def _bbox(region: dict[str, Any]) -> tuple[float, float, float, float] | None:
         except (TypeError, ValueError, IndexError):
             return None
     try:
-        x1, y1, x2, y2 = (float(v) for v in value)
+        coordinates = tuple(float(v) for v in value)
     except (TypeError, ValueError):
         return None
-    if x2 <= x1 or y2 <= y1:
+    if len(coordinates) != 4:
+        return None
+    x1, y1, x2, y2 = coordinates
+    # NaN/Infinity can otherwise leak through comparisons and poison IoU scores.
+    if not all(isfinite(v) for v in coordinates) or x2 <= x1 or y2 <= y1:
         return None
     return x1, y1, x2, y2
 
@@ -43,7 +48,7 @@ def _iou(a: tuple[float, float, float, float], b: tuple[float, float, float, flo
 
 def _clean(text: str) -> str:
     # Case-insensitive; ignore whitespace differences but preserve punctuation.
-    return re.sub(r"\s+", "", text).casefold()
+    return re.sub(r"\\s+", "", text).casefold()
 
 
 def _edit_distance(a: str, b: str) -> int:
@@ -217,6 +222,7 @@ def evaluate_page(
             "WER is whitespace-tokenized and case-insensitive; punctuation remains attached.",
             "Page transcription metrics use supplied region order; keep both lists in reading order.",
             "Detection uses maximum-cardinality one-to-one matching over axis-aligned bbox IoU candidates; ties prefer higher IoU locally, not a globally maximum IoU sum.",
+            "Invalid, non-finite, or degenerate geometry is treated as an unmatched region.",
             "Reading-order pairwise accuracy is computed only among geometrically matched regions; missed and extra regions are reported separately.",
         ],
     }
@@ -235,7 +241,7 @@ def main() -> None:
     report = evaluate_page(reference, prediction, iou_threshold=args.iou_threshold)
     rendered = json.dumps(report, ensure_ascii=False, indent=2)
     if args.output:
-        Path(args.output).write_text(rendered + "\n", encoding="utf-8")
+        Path(args.output).write_text(rendered + "\\n", encoding="utf-8")
     print(rendered)
 
 
