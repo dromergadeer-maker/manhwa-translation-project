@@ -159,3 +159,14 @@ This branch is for inspection, documentation, experiments, and isolated improvem
 - Added regression tests for the greedy-matching failure case, reversed reading order, and insufficient matched regions. Local isolated benchmark suite: 8 tests passed. Full repository CI is the final integration check for this commit.
 - No real page annotation or prior user notebook was available in this run. OCR accuracy remains unmeasured; the private 5-page report is still reconnaissance only. No source images, raw page outputs, secrets, or legacy notebook files were added or modified.
 - Next: use the user's private notebook exports for a code/evidence audit when supplied; meanwhile obtain manual ground truth for `page_001_002` and run the benchmark against both raw engine outputs.
+
+
+## Progress log — 2026-12-04
+
+- Re-inspected the live `project-revival` branch and the current OCR evaluator before editing. The branch already contains the five-page private reconnaissance summary and the updated maximum-cardinality region matcher / pairwise reading-order metric.
+- Hardened benchmark geometry parsing: non-finite coordinates (NaN/Infinity), malformed coordinate lengths, and degenerate boxes are now rejected as unmatched detections rather than contaminating IoU calculations.
+- Added a regression test covering NaN, Infinity, and zero-area boxes.
+- The first CI run exposed an accidental whitespace-normalization regression in the edit; inspected the failing log, corrected the regex, and pushed a follow-up fix.
+- Final verified CI run: [47383517832](https://github.com/dromergadeer-maker/manhwa-translation-project/actions/runs/47383517832) — success on commit `d69325e6e7e9d0fb1398387bab003dfebde3e206`. The preceding run [47383261189](https://github.com/dromergadeer-maker/manhwa-translation-project/actions/runs/47383261189) failed one existing whitespace-normalization test and was corrected; do not treat it as a passing run.
+- No user-owned OCR / stitching notebooks have yet been attached or made available for inspection in this run. No private images or notebook exports were committed.
+- Next: audit the user's exported OCR and stitching notebooks as research artifacts, extract reusable ideas into isolated modules/tests, and prepare a small annotation helper/workflow for the five private OCR pages. English OCR and English→Arabic remain the primary implementation path; Korean, Chinese Simplified/Traditional, and Japanese remain secondary detected-language routes.
